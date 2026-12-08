@@ -11,9 +11,9 @@ CREATE TABLE IF NOT EXISTS companies (
     description TEXT,
     employees INT,
     website VARCHAR(500),
-    created_at  TIMESTAMP   DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    created_at  TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL,
     created_by  VARCHAR(20)  NOT NULL,
-    updated_at  TIMESTAMP   DEFAULT NULL,
+    updated_at  TIMESTAMP WITH TIME ZONE DEFAULT NULL,
     updated_by  VARCHAR(20) DEFAULT NULL
     );
 
