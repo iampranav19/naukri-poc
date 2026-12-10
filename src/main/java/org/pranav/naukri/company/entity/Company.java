@@ -1,18 +1,24 @@
 package org.pranav.naukri.company.entity;
 
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.Lob;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.ToString;
 import org.pranav.naukri.common.entity.BaseEntity;
+import org.pranav.naukri.job.entity.Job;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Table(name = "companies")
@@ -48,11 +54,16 @@ public class Company extends BaseEntity {
     @Column(nullable = false)
     private Integer founded;
 
-    @Column(columnDefinition = "TEXT")
+    @Lob
+    @Column
     private String description;
 
     private Integer employees;
 
     @Column(length = 500)
     private String website;
+
+    @OneToMany(mappedBy = "company", cascade = CascadeType.ALL, orphanRemoval = true)
+    @ToString.Exclude
+    private List<Job> jobs = new ArrayList<>();
 }

@@ -1,6 +1,7 @@
 package org.pranav.naukri.company.dto;
 
 import org.pranav.naukri.company.entity.Company;
+import org.pranav.naukri.job.dto.JobDto;
 
 import java.math.BigDecimal;
 import java.util.Arrays;
@@ -17,7 +18,8 @@ public record CompanyDto(
         Integer founded,
         String description,
         Integer employees,
-        String website
+        String website,
+        List<JobDto> jobs
 ) {
 
     public static CompanyDto from(Company company) {
@@ -32,7 +34,8 @@ public record CompanyDto(
                 company.getFounded(),
                 company.getDescription(),
                 company.getEmployees(),
-                company.getWebsite()
+                company.getWebsite(),
+                company.getJobs().stream().map(JobDto::from).toList()
         );
     }
 

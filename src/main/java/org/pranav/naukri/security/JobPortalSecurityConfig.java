@@ -1,0 +1,112 @@
+package org.pranav.naukri.security;
+
+import org.pranav.naukri.security.filter.CsrfCookieFilter;
+import org.pranav.naukri.security.filter.JwtTokenValidatorFilter;
+import org.pranav.naukri.security.handler.JsonAccessDeniedHandler;
+import org.pranav.naukri.security.handler.JsonAuthenticationEntryPoint;
+import org.pranav.naukri.security.jwt.JwtProperties;
+import org.pranav.naukri.security.jwt.JwtUtil;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.AuthenticationProvider;
+import org.springframework.security.authentication.ProviderManager;
+import org.springframework.security.authentication.password.CompromisedPasswordChecker;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.crypto.factory.PasswordEncoderFactories;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.password.HaveIBeenPwnedRestApiPasswordChecker;
+import org.springframework.security.web.authentication.www.BasicAuthenticationFilter;
+import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
+import org.springframework.security.web.csrf.CsrfTokenRequestAttributeHandler;
+
+import java.util.List;
+
+import static org.springframework.security.config.Customizer.withDefaults;
+
+/**
+ * Stateless JWT security:
+ * <ol>
+ *   <li>POST /auth/login with email + password returns a JWT.</li>
+ *   <li>Send it as "Authorization: Bearer &lt;token&gt;"; JwtTokenValidatorFilter authenticates the request.</li>
+ *   <li>Every POST/PUT/PATCH/DELETE also needs the CSRF token: XSRF-TOKEN cookie value in the X-XSRF-TOKEN header.</li>
+ * </ol>
+ * Which paths are public is listed in {@link PathsConfig}.
+ */
+@Configuration
+@EnableWebSecurity
+@EnableConfigurationProperties(JwtProperties.class)
+public class JobPortalSecurityConfig {
+
+    private final List<String> publicPaths;
+    private final List<String> publicGetPaths;
+    private final List<String> publicPostPaths;
+    private final List<String> securedPaths;
+
+    // Explicit constructor: Lombok does not copy @Qualifier onto generated constructor parameters.
+    public JobPortalSecurityConfig(@Qualifier("publicPaths") List<String> publicPaths,
+                                   @Qualifier("publicGetPaths") List<String> publicGetPaths,
+                                   @Qualifier("publicPostPaths") List<String> publicPostPaths,
+                                   @Qualifier("securedPaths") List<String> securedPaths) {
+        this.publicPaths = publicPaths;
+        this.publicGetPaths = publicGetPaths;
+        this.publicPostPaths = publicPostPaths;
+        this.securedPaths = securedPaths;
+    }
+
+    @Bean
+    SecurityFilterChain customSecurityFilterChain(HttpSecurity http,
+                                                  JwtUtil jwtUtil,
+                                                  JsonAuthenticationEntryPoint authenticationEntryPoint,
+                                                  JsonAccessDeniedHandler accessDeniedHandler) throws Exception {
+        return http
+                .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .csrf(csrfConfig -> csrfConfig
+                        .csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse())
+                        .csrfTokenRequestHandler(new CsrfTokenRequestAttributeHandler())
+                        // The H2 console posts its own forms and knows nothing about our token.
+                        .ignoringRequestMatchers("/h2-console/**"))
+                // Uses the CORS mappings from WebConfig.addCorsMappings.
+                .cors(withDefaults())
+                // The H2 console renders in frames from the same origin.
+                .headers(headers -> headers.frameOptions(frame -> frame.sameOrigin()))
+                .authorizeHttpRequests(requests -> {
+                    publicPaths.forEach(path -> requests.requestMatchers(path).permitAll());
+                    publicGetPaths.forEach(path -> requests.requestMatchers(HttpMethod.GET, path).permitAll());
+                    publicPostPaths.forEach(path -> requests.requestMatchers(HttpMethod.POST, path).permitAll());
+                    securedPaths.forEach(path -> requests.requestMatchers(path).authenticated());
+                    requests.anyRequest().denyAll();
+                })
+                .addFilterBefore(new JwtTokenValidatorFilter(jwtUtil), BasicAuthenticationFilter.class)
+                .addFilterAfter(new CsrfCookieFilter(), BasicAuthenticationFilter.class)
+                .exceptionHandling(eh -> eh
+                        .authenticationEntryPoint(authenticationEntryPoint)
+                        .accessDeniedHandler(accessDeniedHandler))
+                .formLogin(flc -> flc.disable())
+                .httpBasic(hbc -> hbc.disable())
+                .logout(lc -> lc.disable())
+                .build();
+    }
+
+    @Bean
+    public AuthenticationManager authenticationManager(AuthenticationProvider authenticationProvider) {
+        return new ProviderManager(authenticationProvider);
+    }
+
+    /** BCrypt for new hashes; the {id} prefix lets the algorithm be changed later without breaking old ones. */
+    @Bean
+    public PasswordEncoder passwordEncoder() {
+        return PasswordEncoderFactories.createDelegatingPasswordEncoder();
+    }
+
+    @Bean
+    public CompromisedPasswordChecker compromisedPasswordChecker() {
+        return new HaveIBeenPwnedRestApiPasswordChecker();
+    }
+}

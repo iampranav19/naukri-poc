@@ -1,0 +1,63 @@
+package org.pranav.naukri.security;
+
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+
+import java.util.List;
+
+/**
+ * Which URLs need a JWT. Paths are full request paths, so they include the /naukri/api prefix
+ * that WebConfig adds to every controller.
+ */
+@Configuration
+public class PathsConfig {
+
+    public static final String API = "/naukri/api";
+
+    /** Open to everyone, for any HTTP method. */
+    @Bean(name = "publicPaths")
+    public List<String> publicPaths() {
+        return List.of(
+                API + "/auth/login",
+                API + "/auth/register",
+                API + "/csrf-token",
+                // Swagger UI and the OpenAPI document
+                API + "/swagger-ui.html",
+                API + "/swagger-ui/**",
+                API + "/v3/api-docs/**",
+                "/swagger-ui/**",
+                "/v3/api-docs/**",
+                "/webjars/**",
+                "/h2-console/**",
+                // Spring Boot's error page: without it every error on a secured path would turn into 401
+                "/error"
+        );
+    }
+
+    /** Open to everyone for GET only: browsing companies and jobs. Changing them needs a login. */
+    @Bean(name = "publicGetPaths")
+    public List<String> publicGetPaths() {
+        return List.of(
+                API + "/companies",
+                API + "/companies/**",
+                API + "/jobs",
+                API + "/jobs/**"
+        );
+    }
+
+    /** Open to everyone for POST only: the public contact form. Reading messages needs a login. */
+    @Bean(name = "publicPostPaths")
+    public List<String> publicPostPaths() {
+        return List.of(
+                API + "/contacts"
+        );
+    }
+
+    /** Everything else under the API needs a valid JWT. */
+    @Bean(name = "securedPaths")
+    public List<String> securedPaths() {
+        return List.of(
+                API + "/**"
+        );
+    }
+}
