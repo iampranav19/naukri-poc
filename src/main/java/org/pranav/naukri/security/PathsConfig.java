@@ -45,11 +45,19 @@ public class PathsConfig {
         );
     }
 
-    /** Open to everyone for POST only: the public contact form. Reading messages needs a login. */
+    /** Open to everyone for POST only: the public contact form. Reading messages is under /admin. */
     @Bean(name = "publicPostPaths")
     public List<String> publicPostPaths() {
         return List.of(
                 API + "/contacts"
+        );
+    }
+
+    /** Need a JWT with ROLE_ADMIN. */
+    @Bean(name = "adminPaths")
+    public List<String> adminPaths() {
+        return List.of(
+                API + "/admin/**"
         );
     }
 

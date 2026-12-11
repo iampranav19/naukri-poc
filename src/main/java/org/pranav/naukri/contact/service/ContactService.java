@@ -6,11 +6,10 @@ import org.pranav.naukri.contact.dto.ContactResponseDto;
 import org.pranav.naukri.contact.entity.Contact;
 import org.pranav.naukri.contact.exception.ContactNotFoundException;
 import org.pranav.naukri.contact.repository.ContactRepository;
-import org.springframework.data.domain.Sort;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -25,16 +24,12 @@ public class ContactService {
         return ContactResponseDto.from(saved);
     }
 
-    public List<ContactResponseDto> getAllContacts() {
-        return contactRepository.findAll(Sort.by(Sort.Direction.DESC, "createdAt")).stream()
-                .map(ContactResponseDto::from)
-                .toList();
-    }
-
-    public List<ContactResponseDto> getContactsByStatus(String status) {
-        return contactRepository.findByStatusOrderByCreatedAtDesc(status).stream()
-                .map(ContactResponseDto::from)
-                .toList();
+    /** All messages, or only those with the given status when it is not null. */
+    public Page<ContactResponseDto> getContacts(String status, Pageable pageable) {
+        Page<Contact> contacts = status == null
+                ? contactRepository.findAll(pageable)
+                : contactRepository.findByStatus(status, pageable);
+        return contacts.map(ContactResponseDto::from);
     }
 
     public ContactResponseDto getContactById(Long id) {

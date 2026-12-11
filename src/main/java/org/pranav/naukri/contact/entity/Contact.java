@@ -19,6 +19,9 @@ import org.pranav.naukri.common.entity.BaseEntity;
 @Table(name = "contacts")
 public class Contact extends BaseEntity {
 
+    public static final String STATUS_OPEN = "OPEN";
+    public static final String STATUS_CLOSED = "CLOSED";
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id", nullable = false)
@@ -34,7 +37,7 @@ public class Contact extends BaseEntity {
     @Column(name = "name", nullable = false)
     private String name;
 
-    @ColumnDefault("'NEW'")
+    @ColumnDefault("'OPEN'")
     @Column(name = "status", nullable = false, length = 20)
     private String status;
 
@@ -44,11 +47,11 @@ public class Contact extends BaseEntity {
     @Column(name = "user_type", nullable = false, length = 50)
     private String userType;
 
-    /** Every new enquiry starts as NEW; the DB default is bypassed because Hibernate sends status explicitly. */
+    /** Every new enquiry starts as OPEN; the DB default is bypassed because Hibernate sends status explicitly. */
     @PrePersist
     void defaultStatus() {
         if (status == null) {
-            status = "NEW";
+            status = STATUS_OPEN;
         }
     }
 }
