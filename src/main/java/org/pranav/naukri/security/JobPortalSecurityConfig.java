@@ -51,6 +51,7 @@ public class JobPortalSecurityConfig {
     private final List<String> adminPaths;
     private final List<String> adminWritePaths;
     private final List<String> employerPaths;
+    private final List<String> jobSeekerPaths;
     private final List<String> securedPaths;
 
     // Explicit constructor: Lombok does not copy @Qualifier onto generated constructor parameters.
@@ -60,6 +61,7 @@ public class JobPortalSecurityConfig {
                                    @Qualifier("adminPaths") List<String> adminPaths,
                                    @Qualifier("adminWritePaths") List<String> adminWritePaths,
                                    @Qualifier("employerPaths") List<String> employerPaths,
+                                   @Qualifier("jobSeekerPaths") List<String> jobSeekerPaths,
                                    @Qualifier("securedPaths") List<String> securedPaths) {
         this.publicPaths = publicPaths;
         this.publicGetPaths = publicGetPaths;
@@ -67,6 +69,7 @@ public class JobPortalSecurityConfig {
         this.adminPaths = adminPaths;
         this.adminWritePaths = adminWritePaths;
         this.employerPaths = employerPaths;
+        this.jobSeekerPaths = jobSeekerPaths;
         this.securedPaths = securedPaths;
     }
 
@@ -102,6 +105,7 @@ public class JobPortalSecurityConfig {
                         }
                     });
                     employerPaths.forEach(path -> requests.requestMatchers(path).hasRole("EMPLOYER"));
+                    jobSeekerPaths.forEach(path -> requests.requestMatchers(path).hasRole("JOB_SEEKER"));
                     securedPaths.forEach(path -> requests.requestMatchers(path).authenticated());
                     requests.anyRequest().denyAll();
                 })

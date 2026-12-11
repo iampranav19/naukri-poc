@@ -2,7 +2,7 @@ package org.pranav.naukri.job.service;
 
 import lombok.RequiredArgsConstructor;
 import org.pranav.naukri.company.entity.Company;
-import org.pranav.naukri.job.dto.EmployerJobDto;
+import org.pranav.naukri.job.dto.JobWithCompanyDto;
 import org.pranav.naukri.job.dto.JobRequestDto;
 import org.pranav.naukri.job.entity.Job;
 import org.pranav.naukri.job.exception.JobNotFoundException;
@@ -29,39 +29,39 @@ public class EmployerJobService {
     private final EmployerCompanyLookup employerCompanyLookup;
 
     /** Every status, so drafts and closed jobs can be managed too. */
-    public List<EmployerJobDto> getJobs(Long employerId) {
+    public List<JobWithCompanyDto> getJobs(Long employerId) {
         Company company = companyOf(employerId);
         return jobRepository.findByCompanyId(company.getId(), NEWEST_FIRST).stream()
-                .map(job -> EmployerJobDto.from(job, company))
+                .map(job -> JobWithCompanyDto.from(job, company))
                 .toList();
     }
 
-    public EmployerJobDto getJob(Long employerId, Long jobId) {
+    public JobWithCompanyDto getJob(Long employerId, Long jobId) {
         Company company = companyOf(employerId);
-        return EmployerJobDto.from(ownedJob(company, jobId), company);
+        return JobWithCompanyDto.from(ownedJob(company, jobId), company);
     }
 
     @Transactional
-    public EmployerJobDto createJob(Long employerId, JobRequestDto request) {
+    public JobWithCompanyDto createJob(Long employerId, JobRequestDto request) {
         Company company = companyOf(employerId);
         Job saved = jobRepository.save(request.toEntity(company));
-        return EmployerJobDto.from(saved, company);
+        return JobWithCompanyDto.from(saved, company);
     }
 
     @Transactional
-    public EmployerJobDto updateJob(Long employerId, Long jobId, JobRequestDto request) {
+    public JobWithCompanyDto updateJob(Long employerId, Long jobId, JobRequestDto request) {
         Company company = companyOf(employerId);
         Job job = ownedJob(company, jobId);
         request.applyTo(job, company);
-        return EmployerJobDto.from(job, company);
+        return JobWithCompanyDto.from(job, company);
     }
 
     @Transactional
-    public EmployerJobDto updateStatus(Long employerId, Long jobId, String status) {
+    public JobWithCompanyDto updateStatus(Long employerId, Long jobId, String status) {
         Company company = companyOf(employerId);
         Job job = ownedJob(company, jobId);
         job.setStatus(status);
-        return EmployerJobDto.from(job, company);
+        return JobWithCompanyDto.from(job, company);
     }
 
     @Transactional

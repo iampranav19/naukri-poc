@@ -84,6 +84,19 @@ public class PathsConfig {
         );
     }
 
+    /**
+     * Need a JWT with ROLE_JOB_SEEKER: the seeker's side of /job-applications. Matched after employerPaths,
+     * so the employer's /job-applications/company-applications is not caught by "/job-applications/*".
+     */
+    @Bean(name = "jobSeekerPaths")
+    public List<String> jobSeekerPaths() {
+        return List.of(
+                API + "/job-applications",
+                API + "/job-applications/*",
+                API + "/job-applications/check/**"
+        );
+    }
+
     /** Everything else under the API needs a valid JWT. */
     @Bean(name = "securedPaths")
     public List<String> securedPaths() {
