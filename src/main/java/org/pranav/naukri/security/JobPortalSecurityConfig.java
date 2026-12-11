@@ -22,6 +22,7 @@ import org.springframework.security.crypto.factory.PasswordEncoderFactories;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.password.HaveIBeenPwnedRestApiPasswordChecker;
+import org.springframework.security.web.authentication.session.NullAuthenticatedSessionStrategy;
 import org.springframework.security.web.authentication.www.BasicAuthenticationFilter;
 import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
 import org.springframework.security.web.csrf.CsrfTokenRequestAttributeHandler;
@@ -48,6 +49,7 @@ public class JobPortalSecurityConfig {
     private final List<String> publicGetPaths;
     private final List<String> publicPostPaths;
     private final List<String> adminPaths;
+    private final List<String> adminWritePaths;
     private final List<String> securedPaths;
 
     // Explicit constructor: Lombok does not copy @Qualifier onto generated constructor parameters.
@@ -55,11 +57,13 @@ public class JobPortalSecurityConfig {
                                    @Qualifier("publicGetPaths") List<String> publicGetPaths,
                                    @Qualifier("publicPostPaths") List<String> publicPostPaths,
                                    @Qualifier("adminPaths") List<String> adminPaths,
+                                   @Qualifier("adminWritePaths") List<String> adminWritePaths,
                                    @Qualifier("securedPaths") List<String> securedPaths) {
         this.publicPaths = publicPaths;
         this.publicGetPaths = publicGetPaths;
         this.publicPostPaths = publicPostPaths;
         this.adminPaths = adminPaths;
+        this.adminWritePaths = adminWritePaths;
         this.securedPaths = securedPaths;
     }
 
@@ -73,6 +77,10 @@ public class JobPortalSecurityConfig {
                 .csrf(csrfConfig -> csrfConfig
                         .csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse())
                         .csrfTokenRequestHandler(new CsrfTokenRequestAttributeHandler())
+                        // The default strategy clears the token whenever a request is authenticated, meant for a
+                        // one-time login. JwtTokenValidatorFilter authenticates every request, so the default
+                        // would delete the XSRF-TOKEN cookie after each call and fail the next write with 403.
+                        .sessionAuthenticationStrategy(new NullAuthenticatedSessionStrategy())
                         // The H2 console posts its own forms and knows nothing about our token.
                         .ignoringRequestMatchers("/h2-console/**"))
                 // Uses the CORS mappings from WebConfig.addCorsMappings.
@@ -85,6 +93,11 @@ public class JobPortalSecurityConfig {
                     publicPostPaths.forEach(path -> requests.requestMatchers(HttpMethod.POST, path).permitAll());
                     // After the public rules: the first matching rule wins.
                     adminPaths.forEach(path -> requests.requestMatchers(path).hasRole("ADMIN"));
+                    adminWritePaths.forEach(path -> {
+                        for (HttpMethod method : List.of(HttpMethod.POST, HttpMethod.PUT, HttpMethod.PATCH, HttpMethod.DELETE)) {
+                            requests.requestMatchers(method, path).hasRole("ADMIN");
+                        }
+                    });
                     securedPaths.forEach(path -> requests.requestMatchers(path).authenticated());
                     requests.anyRequest().denyAll();
                 })
