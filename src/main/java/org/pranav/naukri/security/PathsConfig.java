@@ -34,7 +34,7 @@ public class PathsConfig {
         );
     }
 
-    /** Open to everyone for GET only: browsing companies and jobs. Changing them needs a login. */
+    /** Open to everyone for GET only: browsing companies and jobs. Changing companies is admin only. */
     @Bean(name = "publicGetPaths")
     public List<String> publicGetPaths() {
         return List.of(
@@ -58,6 +58,15 @@ public class PathsConfig {
     public List<String> adminPaths() {
         return List.of(
                 API + "/admin/**"
+        );
+    }
+
+    /** Need a JWT with ROLE_ADMIN for POST/PUT/PATCH/DELETE; reading them is public (publicGetPaths). */
+    @Bean(name = "adminWritePaths")
+    public List<String> adminWritePaths() {
+        return List.of(
+                API + "/companies",
+                API + "/companies/**"
         );
     }
 

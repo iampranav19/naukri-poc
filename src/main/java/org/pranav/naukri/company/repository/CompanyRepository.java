@@ -14,6 +14,10 @@ public interface CompanyRepository extends JpaRepository<Company, Long> {
 
     Optional<Company> findByName(String name);
 
+    boolean existsByNameIgnoreCase(String name);
+
+    boolean existsByNameIgnoreCaseAndIdNot(String name, Long id);
+
     /** Loads jobs in the same query so CompanyDto mapping does not trigger N+1 selects. */
     @Override
     @EntityGraph(attributePaths = "jobs")
