@@ -26,7 +26,8 @@ public record JobRequestDto(
         @Size(max = 255, message = "Title must be at most 255 characters")
         String title,
 
-        @NotNull(message = "Company id is required")
+        /** Required on /jobs (admin); ignored on /employer/jobs, where the employer's own company is used. */
+        @NotNull(message = "Company id is required", groups = CompanyRequired.class)
         @Positive(message = "Company id must be a positive number")
         Long companyId,
 
@@ -86,6 +87,10 @@ public record JobRequestDto(
         @Pattern(regexp = "ACTIVE|CLOSED|DRAFT", message = "Status must be one of: ACTIVE, CLOSED, DRAFT")
         String status
 ) {
+
+    /** Validation group for endpoints where the client picks the company. */
+    public interface CompanyRequired {
+    }
 
     @AssertTrue(message = "Maximum salary must be greater than or equal to minimum salary")
     public boolean isSalaryRangeValid() {

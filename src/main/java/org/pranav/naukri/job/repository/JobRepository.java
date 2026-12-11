@@ -6,6 +6,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface JobRepository extends JpaRepository<Job, Long> {
@@ -15,4 +16,6 @@ public interface JobRepository extends JpaRepository<Job, Long> {
     List<Job> findByStatus(String status, Sort sort);
 
     List<Job> findByCompanyIdAndStatus(Long companyId, String status, Sort sort);
+
+    Optional<Job> findByIdAndCompanyId(Long id, Long companyId);
 }

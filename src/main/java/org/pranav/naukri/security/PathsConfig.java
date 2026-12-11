@@ -34,7 +34,7 @@ public class PathsConfig {
         );
     }
 
-    /** Open to everyone for GET only: browsing companies and jobs. Changing companies is admin only. */
+    /** Open to everyone for GET only: browsing companies and jobs. Changing them is admin only. */
     @Bean(name = "publicGetPaths")
     public List<String> publicGetPaths() {
         return List.of(
@@ -66,7 +66,17 @@ public class PathsConfig {
     public List<String> adminWritePaths() {
         return List.of(
                 API + "/companies",
-                API + "/companies/**"
+                API + "/companies/**",
+                API + "/jobs",
+                API + "/jobs/**"
+        );
+    }
+
+    /** Need a JWT with ROLE_EMPLOYER: an employer managing their own company's jobs. */
+    @Bean(name = "employerPaths")
+    public List<String> employerPaths() {
+        return List.of(
+                API + "/employer/**"
         );
     }
 
