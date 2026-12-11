@@ -72,11 +72,15 @@ public class PathsConfig {
         );
     }
 
-    /** Need a JWT with ROLE_EMPLOYER: an employer managing their own company's jobs. */
+    /** Need a JWT with ROLE_EMPLOYER: an employer managing their own company's jobs and applicants. */
     @Bean(name = "employerPaths")
     public List<String> employerPaths() {
         return List.of(
-                API + "/employer/**"
+                API + "/employer/**",
+                // The employer's side of /job-applications; the rest of it is for job seekers.
+                API + "/job-applications/job/**",
+                API + "/job-applications/company-applications",
+                API + "/job-applications/*/status"
         );
     }
 

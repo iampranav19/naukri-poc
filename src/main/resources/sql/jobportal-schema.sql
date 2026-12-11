@@ -89,3 +89,21 @@ CREATE TABLE IF NOT EXISTS users (
     CONSTRAINT fk_users_role FOREIGN KEY (role_id) REFERENCES roles(id),
     CONSTRAINT fk_users_company FOREIGN KEY (company_id) REFERENCES companies(id) ON DELETE SET NULL
 );
+
+-- Create job_applications table: one application per user per job
+CREATE TABLE IF NOT EXISTS job_applications (
+    id           BIGINT AUTO_INCREMENT PRIMARY KEY,
+    job_id       BIGINT NOT NULL,
+    user_id      BIGINT NOT NULL,
+    cover_letter TEXT,
+    status       VARCHAR(20) DEFAULT 'Applied' NOT NULL, -- Applied, In Review, Interview, Hired, Rejected
+    notes        TEXT,                                   -- employer's private notes
+    applied_at   TIMESTAMP   DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    created_at   TIMESTAMP   DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    created_by   VARCHAR(20) NOT NULL,
+    updated_at   TIMESTAMP   DEFAULT NULL,
+    updated_by   VARCHAR(20) DEFAULT NULL,
+    CONSTRAINT fk_applications_job FOREIGN KEY (job_id) REFERENCES jobs(id) ON DELETE CASCADE,
+    CONSTRAINT fk_applications_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+    CONSTRAINT uk_applications_job_user UNIQUE (job_id, user_id)
+);
