@@ -17,6 +17,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.List;
+
 /** Employer management for the admin dashboard. Admin only: see PathsConfig.adminPaths. */
 @RestController
 @RequestMapping("/admin/users")
@@ -32,6 +34,12 @@ public class AdminUserController {
             @NotBlank(message = "Email is required")
             @Email(message = "Email must be a valid email address") String email) {
         return ResponseEntity.ok(adminUserService.findByEmail(email));
+    }
+
+    /** GET /admin/users/employers: every employer with their assigned company (companyId/companyName null if none). */
+    @GetMapping(path = "/employers", version = "1.0")
+    public ResponseEntity<List<AdminUserDto>> getEmployers() {
+        return ResponseEntity.ok(adminUserService.getEmployers());
     }
 
     @PutMapping(path = "/{userId}/elevate-to-employer", version = "1.0")

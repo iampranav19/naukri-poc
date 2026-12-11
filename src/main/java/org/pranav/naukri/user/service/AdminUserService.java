@@ -11,9 +11,11 @@ import org.pranav.naukri.company.exception.CompanyNotFoundException;
 import org.pranav.naukri.company.repository.CompanyRepository;
 import org.pranav.naukri.user.dto.AdminUserDto;
 import org.pranav.naukri.user.exception.UserNotFoundException;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
 import java.util.Locale;
 
 /**
@@ -34,6 +36,13 @@ public class AdminUserService {
         return userRepository.findJobPortalUserByEmail(normalized)
                 .map(AdminUserDto::from)
                 .orElseThrow(() -> new UserNotFoundException("email", normalized));
+    }
+
+    /** Every employer with their company, by name. */
+    public List<AdminUserDto> getEmployers() {
+        return userRepository.findByRoleName(Role.EMPLOYER, Sort.by("name", "email")).stream()
+                .map(AdminUserDto::from)
+                .toList();
     }
 
     @Transactional
