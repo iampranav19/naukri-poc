@@ -1,0 +1,19 @@
+# Local OpenTelemetry backend: an OTel Collector plus Grafana, Tempo (traces),
+# Prometheus (metrics) and Loki (logs), all in one container.
+#
+#   docker compose up -d      then run the app as usual (./mvnw spring-boot:run)
+#   Grafana:  http://localhost:3000   (no login needed)
+services:
+  otel-lgtm:
+    image: grafana/otel-lgtm:0.43.0
+    container_name: naukri-otel-lgtm
+    ports:
+      - "3000:3000"   # Grafana UI
+      - "4317:4317"   # OTLP gRPC
+      - "4318:4318"   # OTLP HTTP (the app sends here)
+    volumes:
+      - otel-lgtm-data:/data
+    restart: unless-stopped
+
+volumes:
+  otel-lgtm-data:

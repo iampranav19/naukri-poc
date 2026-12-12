@@ -47,6 +47,35 @@
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-security</artifactId>
         </dependency>
+        <!-- OpenTelemetry: traces and metrics over OTLP (see compose.yaml for the local backend) -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-opentelemetry</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-actuator</artifactId>
+        </dependency>
+        <!-- Adds a span for each JDBC connection, query and result set to the request's trace -->
+        <dependency>
+            <groupId>net.ttddyy.observation</groupId>
+            <artifactId>datasource-micrometer-spring-boot</artifactId>
+            <version>2.3.1</version>
+        </dependency>
+        <!-- Names those spans by OpenTelemetry's database conventions (e.g. "SELECT jobs") and
+             records the SQL with literal values replaced by "?" -->
+        <dependency>
+            <groupId>net.ttddyy.observation</groupId>
+            <artifactId>datasource-micrometer-opentelemetry</artifactId>
+            <version>2.3.1</version>
+        </dependency>
+        <!-- Ships Logback log events over OTLP too, so logs sit next to their traces -->
+        <dependency>
+            <groupId>io.opentelemetry.instrumentation</groupId>
+            <artifactId>opentelemetry-logback-appender-1.0</artifactId>
+            <!-- Pairs with the OpenTelemetry SDK 1.68 that Spring Boot 4.2 manages -->
+            <version>2.34.0-alpha</version>
+        </dependency>
         <dependency>
             <groupId>io.jsonwebtoken</groupId>
             <artifactId>jjwt-api</artifactId>
