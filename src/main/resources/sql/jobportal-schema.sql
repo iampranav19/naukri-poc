@@ -107,3 +107,25 @@ CREATE TABLE IF NOT EXISTS job_applications (
     CONSTRAINT fk_applications_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
     CONSTRAINT uk_applications_job_user UNIQUE (job_id, user_id)
 );
+
+-- Create job_seeker_profiles table: at most one profile per user, files stored in the row
+CREATE TABLE IF NOT EXISTS job_seeker_profiles (
+    id                   BIGINT AUTO_INCREMENT PRIMARY KEY,
+    user_id              BIGINT       NOT NULL UNIQUE,
+    job_title            VARCHAR(100),
+    location             VARCHAR(100),
+    experience_level     VARCHAR(50),  -- Entry Level, Mid Level, Senior Level, Lead Level
+    professional_bio     TEXT,
+    portfolio_website    VARCHAR(500),
+    profile_picture      BLOB,
+    profile_picture_name VARCHAR(255),
+    profile_picture_type VARCHAR(100),
+    resume               BLOB,
+    resume_name          VARCHAR(255),
+    resume_type          VARCHAR(100),
+    created_at           TIMESTAMP    DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    created_by           VARCHAR(20)  NOT NULL,
+    updated_at           TIMESTAMP    DEFAULT NULL,
+    updated_by           VARCHAR(20)  DEFAULT NULL,
+    CONSTRAINT fk_profiles_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);

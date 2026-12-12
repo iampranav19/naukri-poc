@@ -85,7 +85,7 @@ public class PathsConfig {
     }
 
     /**
-     * Need a JWT with ROLE_JOB_SEEKER: the seeker's side of /job-applications. Matched after employerPaths,
+     * Need a JWT with ROLE_JOB_SEEKER: the seeker's side of /job-applications, and /profile. Matched after employerPaths,
      * so the employer's /job-applications/company-applications is not caught by "/job-applications/*".
      */
     @Bean(name = "jobSeekerPaths")
@@ -93,7 +93,9 @@ public class PathsConfig {
         return List.of(
                 API + "/job-applications",
                 API + "/job-applications/*",
-                API + "/job-applications/check/**"
+                API + "/job-applications/check/**",
+                API + "/profile",
+                API + "/profile/**"
         );
     }
 

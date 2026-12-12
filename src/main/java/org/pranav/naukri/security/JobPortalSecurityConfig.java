@@ -26,6 +26,9 @@ import org.springframework.security.web.authentication.session.NullAuthenticated
 import org.springframework.security.web.authentication.www.BasicAuthenticationFilter;
 import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
 import org.springframework.security.web.csrf.CsrfTokenRequestAttributeHandler;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.CorsConfigurationSource;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 import java.util.List;
 
@@ -89,7 +92,7 @@ public class JobPortalSecurityConfig {
                         .sessionAuthenticationStrategy(new NullAuthenticatedSessionStrategy())
                         // The H2 console posts its own forms and knows nothing about our token.
                         .ignoringRequestMatchers("/h2-console/**"))
-                // Uses the CORS mappings from WebConfig.addCorsMappings.
+                // Uses the corsConfigurationSource bean below.
                 .cors(withDefaults())
                 // The H2 console renders in frames from the same origin.
                 .headers(headers -> headers.frameOptions(frame -> frame.sameOrigin()))
@@ -118,6 +121,24 @@ public class JobPortalSecurityConfig {
                 .httpBasic(hbc -> hbc.disable())
                 .logout(lc -> lc.disable())
                 .build();
+    }
+
+    /**
+     * CORS for the React UI, matched by path. The default instead asks Spring MVC which controller will
+     * handle the request; for an upload over the size limit that lookup fails, the 413 response went out
+     * without CORS headers, and the browser reported a network error instead of the message.
+     */
+    @Bean
+    public CorsConfigurationSource corsConfigurationSource() {
+        CorsConfiguration config = new CorsConfiguration();
+        config.setAllowedOrigins(List.of("http://localhost:5173"));
+        config.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
+        config.setAllowedHeaders(List.of("*"));
+        config.setAllowCredentials(true);
+        config.setMaxAge(3600L);
+        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+        source.registerCorsConfiguration(PathsConfig.API + "/**", config);
+        return source;
     }
 
     @Bean

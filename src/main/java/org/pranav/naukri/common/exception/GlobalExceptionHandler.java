@@ -2,7 +2,6 @@ package org.pranav.naukri.common.exception;
 
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
-import org.pranav.naukri.auth.exception.RegistrationException;
 import org.pranav.naukri.common.dto.ErrorResponseDto;
 import org.springframework.context.MessageSourceResolvable;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -22,6 +21,7 @@ import org.springframework.web.context.request.ServletWebRequest;
 import org.springframework.web.context.request.WebRequest;
 import org.springframework.validation.method.ParameterValidationResult;
 import org.springframework.web.method.annotation.HandlerMethodValidationException;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
@@ -62,9 +62,9 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
                 request.getRequestURI());
     }
 
-    @ExceptionHandler(RegistrationException.class)
-    public ResponseEntity<ErrorResponseDto> handleRegistration(RegistrationException ex,
-                                                               HttpServletRequest request) {
+    @ExceptionHandler(FieldValidationException.class)
+    public ResponseEntity<ErrorResponseDto> handleFieldValidation(FieldValidationException ex,
+                                                                  HttpServletRequest request) {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                 .contentType(MediaType.APPLICATION_JSON)
                 .body(ErrorResponseDto.of(HttpStatus.BAD_REQUEST, "Validation failed", request.getRequestURI(),
@@ -130,6 +130,19 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
     private static String pathOf(WebRequest request) {
         return (request instanceof ServletWebRequest swr) ? swr.getRequest().getRequestURI() : "";
+    }
+
+    /** The upload is over spring.servlet.multipart.max-file-size / max-request-size. */
+    @Override
+    protected ResponseEntity<Object> handleMaxUploadSizeExceededException(MaxUploadSizeExceededException ex,
+                                                                          HttpHeaders headers,
+                                                                          HttpStatusCode status,
+                                                                          WebRequest request) {
+        return ResponseEntity.status(HttpStatus.CONTENT_TOO_LARGE).headers(headers)
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(ErrorResponseDto.of(HttpStatus.CONTENT_TOO_LARGE,
+                        "The upload is too large: a profile picture can be at most 2 MB and a resume at most 5 MB",
+                        pathOf(request)));
     }
 
     /** Spring MVC's built-in exceptions land here; reshape their ProblemDetail body. */
