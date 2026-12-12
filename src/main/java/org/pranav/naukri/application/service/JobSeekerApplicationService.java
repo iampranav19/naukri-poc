@@ -60,11 +60,15 @@ public class JobSeekerApplicationService {
         return MyApplicationDto.from(application);
     }
 
-    /** By job id, as the UI withdraws from a job's page. */
+    /** By job id, as the UI withdraws from a job's page. Not once the employer has hired or rejected. */
     @Transactional
     public void withdraw(Long userId, Long jobId) {
         JobApplication application = applicationRepository.findByJobIdAndUserId(jobId, userId)
                 .orElseThrow(() -> new ResourceNotFoundException("Job application", "job id", jobId));
+        if (application.isDecided()) {
+            throw new ConflictException("The employer has already marked this application as " + application.getStatus()
+                    + ", so it can no longer be withdrawn");
+        }
         Job job = application.getJob();
         applicationRepository.delete(application);
         job.setApplicationsCount(Math.max(0, currentCount(job) - 1));

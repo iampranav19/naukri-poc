@@ -39,6 +39,12 @@ public class JobApplication extends BaseEntity {
     /** The values the employer's Applicants page shows and sends back, in pipeline order. */
     public static final List<String> STATUSES = List.of("Applied", "In Review", "Interview", "Hired", "Rejected");
     public static final String STATUS_APPLIED = "Applied";
+    /** Final decisions: once made, the job seeker can no longer withdraw. */
+    public static final List<String> FINAL_STATUSES = List.of("Hired", "Rejected");
+
+    public boolean isDecided() {
+        return status != null && FINAL_STATUSES.stream().anyMatch(status::equalsIgnoreCase);
+    }
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
