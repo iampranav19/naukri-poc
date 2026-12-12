@@ -108,6 +108,21 @@ CREATE TABLE IF NOT EXISTS job_applications (
     CONSTRAINT uk_applications_job_user UNIQUE (job_id, user_id)
 );
 
+-- Create saved_jobs table: a job seeker's bookmarks, one per user per job
+CREATE TABLE IF NOT EXISTS saved_jobs (
+    id         BIGINT AUTO_INCREMENT PRIMARY KEY,
+    job_id     BIGINT NOT NULL,
+    user_id    BIGINT NOT NULL,
+    saved_at   TIMESTAMP   DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    created_at TIMESTAMP   DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    created_by VARCHAR(20) NOT NULL,
+    updated_at TIMESTAMP   DEFAULT NULL,
+    updated_by VARCHAR(20) DEFAULT NULL,
+    CONSTRAINT fk_saved_jobs_job FOREIGN KEY (job_id) REFERENCES jobs(id) ON DELETE CASCADE,
+    CONSTRAINT fk_saved_jobs_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+    CONSTRAINT uk_saved_jobs_job_user UNIQUE (job_id, user_id)
+);
+
 -- Create job_seeker_profiles table: at most one profile per user, files stored in the row
 CREATE TABLE IF NOT EXISTS job_seeker_profiles (
     id                   BIGINT AUTO_INCREMENT PRIMARY KEY,

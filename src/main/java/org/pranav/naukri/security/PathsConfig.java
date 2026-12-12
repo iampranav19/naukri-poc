@@ -95,7 +95,9 @@ public class PathsConfig {
                 API + "/job-applications/*",
                 API + "/job-applications/check/**",
                 API + "/profile",
-                API + "/profile/**"
+                API + "/profile/**",
+                API + "/saved-jobs",
+                API + "/saved-jobs/**"
         );
     }
 
